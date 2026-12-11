@@ -5,7 +5,7 @@ import org.apache.commons.dbcp2.BasicDataSource;
 import java.sql.*;
 
 public class NorthwindApp {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws SQLException {
         //create the datasource
         BasicDataSource dataSource = new BasicDataSource();
         //set the url for the datasource to connect to
@@ -13,13 +13,29 @@ public class NorthwindApp {
         dataSource.setUsername(System.getenv("DB_USER"));
         dataSource.setPassword(System.getenv("DB_PASSWORD"));
 
+        String query = "SELECT ProductID, ProductName, UnitPrice, UnitsInStock FROM products";
+
         try (
                 Connection connection = dataSource.getConnection();
+                PreparedStatement statement = connection.prepareStatement(query);
+                ResultSet results = statement.executeQuery()
         ) {
-        } catch (Exception e) {
+            while (results.next()) {
+                int id = results.getInt("ProductID");
+                String name = results.getString("ProductName");
+                double price = results.getDouble("UnitPrice");
+                int stock = results.getInt("UnitsInStock");
 
-            System.out.println(e.getMessage());
+                System.out.println("Product Id: " + id);
+                System.out.println("Name: " + name);
+                System.out.printf("Price: %.2f%n", price);
+                System.out.println("Stock: " + stock);
+                System.out.println("------------------");
+            }
+        }catch(Exception e) {
+
+                System.out.println(e.getMessage());
+            }
 
         }
-    }
 }
